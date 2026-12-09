@@ -110,25 +110,32 @@ def generer_cartographies():
 
 
 def generer_index():
+    """Page d'accueil, construite avec les mêmes blocs que les pages de cartographie
+    (en-tête, onglets, cartes blanches, colonne de droite)."""
     familles = {}
     for fiche in FICHES:
         familles.setdefault(fiche[3], []).append(fiche)
+    onglets = "\n".join(
+        f'                <a class="tab-btn" href="cartographies/{slug(d)}.html">{html.escape(n)}</a>'
+        for _, n, d, _ in FICHES)
     blocs = []
     for famille, fiches in familles.items():
-        cartes = "\n".join(
-            f'''            <li class="carte">
-                <span class="carte-nom">{html.escape(nom)}</span>
-                <span class="carte-liens">
-                    <a class="tab-btn" href="cartographies/{slug(docx)}.html">Cartographie</a>
-                    <a class="lien-word" href="fiches/{docx}">Fiche Word</a>
-                </span>
-            </li>''' for cle, nom, docx, _ in fiches)
-        blocs.append(f'''        <section class="famille">
-            <h2>{html.escape(famille)} <span class="compte">{len(fiches)} fiche{"s" if len(fiches) > 1 else ""}</span></h2>
-            <ul class="cartes">
-{cartes}
-            </ul>
-        </section>''')
+        lignes = "\n".join(
+            f'''                    <li class="document-item fiche-ligne">
+                        <span class="document-swatch" style="background: var(--c-step);"></span>
+                        <span class="fiche-nom">{html.escape(nom)}</span>
+                        <span class="fiche-actions">
+                            <a class="btn btn-primary" href="cartographies/{slug(docx)}.html">Cartographie</a>
+                            <a class="btn" href="fiches/{docx}" download>Fiche Word</a>
+                        </span>
+                    </li>''' for _, nom, docx, _ in fiches)
+        nombre = f'{len(fiches)} fiche{"s" if len(fiches) > 1 else ""}'
+        blocs.append(f'''            <section class="document-card">
+                <h3>{html.escape(famille)} <span class="compte">{nombre}</span></h3>
+                <ul class="document-list">
+{lignes}
+                </ul>
+            </section>''')
     page = f'''<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -140,13 +147,37 @@ def generer_index():
 </head>
 <body>
     <div class="page">
-        <header class="header">
+        <div class="header">
             <h1 class="title">Cartographie KM</h1>
             <p class="subtitle">Fiches de bonnes pratiques des opérations immobilières. Choisissez une fiche pour ouvrir sa cartographie interactive ou télécharger le document Word.</p>
-        </header>
+
+            <nav class="tabs" id="menu-tabs" aria-label="Fiches">
+{onglets}
+            </nav>
+        </div>
+
+        <div class="layout">
+            <main>
 {chr(10).join(blocs)}
-        <p class="compilation">Toutes les fiches dans un seul document : <a href="fiches/compilation-des-fiches.docx">compilation des fiches (Word)</a>.</p>
-        <p class="pied">Page générée par outils/generer_pages.py. Ne pas modifier à la main.</p>
+            </main>
+
+            <aside>
+                <div class="legend-card">
+                    <h3>Mode d'emploi</h3>
+                    <ul class="legend-list">
+                        <li class="legend-item"><span class="legend-swatch" style="background: var(--c-step);"></span> Cartographie : le parcours de l'opération, étape par étape</li>
+                        <li class="legend-item"><span class="legend-swatch" style="background: var(--c-rule);"></span> Un clic sur un élément affiche le passage de la fiche qui s'y rapporte</li>
+                        <li class="legend-item"><span class="legend-swatch" style="background: var(--c-document);"></span> Fiche Word : le document de référence, à télécharger</li>
+                    </ul>
+                </div>
+
+                <div class="document-card">
+                    <h3>Toutes les fiches</h3>
+                    <p class="note-carte">Les {len(FICHES)} fiches réunies dans un seul document Word.</p>
+                    <a class="btn" href="fiches/compilation-des-fiches.docx" download>Compilation des fiches</a>
+                </div>
+            </aside>
+        </div>
     </div>
 </body>
 </html>
