@@ -20,18 +20,16 @@ function loadProcess(type, btnElement) {
     document.getElementById('main-title').innerText = data.title;
     closeDetails();
 
-    const docList = document.getElementById('doc-list');
-    docList.innerHTML = data.documents.map(doc => 
-`<li class="document-item"><span class="document-swatch" style="background: var(--c-document);"></span> ${doc}</li>`
-    ).join('');
+    const fiche = fichesDocx[type];
+    document.getElementById('doc-list').innerHTML = htmlDocumentsARecuperer(fiche);
 
     currentData = {
 type,
 title: data.title,
+fiche,
 nodes: data.nodes.map(d => Object.assign({}, d)),
 links: data.links.map(d => Object.assign({}, d)),
-detailMap: data.detailMap || {},
-documents: data.documents || []
+detailMap: data.detailMap || {}
     };
     currentLinks = currentData.links;
 
@@ -181,13 +179,7 @@ function showDetails(nodeData) {
     document.getElementById("details-title").innerText = nodeData.id;
     document.getElementById("details-meta").innerText = `${nodeData.type} • Groupe ${nodeData.group}`;
     const content = document.getElementById("details-content");
-    const detailInfo = currentData.detailMap[nodeData.id];
-
-    if (detailInfo && detailInfo.html) {
-content.innerHTML = detailInfo.html;
-    } else {
-content.innerHTML = `<p><em>Détails en cours de rédaction.</em></p>`;
-    }
+    content.innerHTML = htmlDetailNoeud(currentData.fiche, nodeData, currentData.detailMap[nodeData.id]?.html);
     panel.style.display = "block";
 
     const graphContainer = document.getElementById("graph-container");
@@ -222,33 +214,30 @@ function closeDetails() {
     if(linkLayer) linkLayer.selectAll(".link").classed("highlighted", false);
 }
 
-function renderEmbeddedSheet(data) {
-    const sections = data.nodes.map((node, index) => {
-const detail = data.detailMap[node.id]?.html || '<p>D&eacute;tail non renseign&eacute;.</p>';
-return `<section class="sheet-section"><h3>${index + 1}. ${node.id}</h3><p class="sheet-eyebrow">${node.type}</p>${detail}</section>`;
-    }).join('');
-    const documents = data.documents.map(documentName => `<li>${documentName}</li>`).join('');
-    return `<p>Cette fiche reprend le d&eacute;tail de chaque &eacute;tape et point de contr&ocirc;le de la cartographie.</p>${sections}<section class="sheet-section"><h3>Documents &agrave; r&eacute;cup&eacute;rer</h3><ul class="sheet-list">${documents}</ul></section>`;
-}
-
-async function openSheetViewer() {
+// Ouvre la fiche complète (texte exact du .docx). Avec idBloc, fait défiler
+// jusqu'au passage demandé et le met en évidence.
+function openSheetViewer(idBloc) {
     if (!currentData) return;
 
     const modal = document.getElementById('sheet-modal');
     const content = document.getElementById('sheet-content');
     const fileName = document.body.dataset.docx;
     const documentLink = document.getElementById('sheet-document-link');
-    document.getElementById('sheet-title').innerText = currentData.title;
-    content.innerHTML = '<p class="sheet-loading">Chargement de la fiche&hellip;</p>';
+    document.getElementById('sheet-title').innerText = currentData.fiche.titre;
+    content.innerHTML = htmlFicheComplete(currentData.fiche);
     modal.classList.add('is-open');
     document.body.style.overflow = 'hidden';
 
-    // Utiliser la fonction renderEmbeddedSheet pour générer le contenu
-    content.innerHTML = renderEmbeddedSheet(currentData);
-
-    // Gérer le lien de téléchargement
     documentLink.hidden = !fileName;
     if (fileName) documentLink.href = new URL(fileName, window.location.href).href;
+
+    if (idBloc) {
+        const cible = document.getElementById(`bloc-${idBloc}`);
+        if (cible) {
+            cible.classList.add('passage-cible');
+            if (cible.scrollIntoView) cible.scrollIntoView({ block: 'center' });
+        }
+    }
 }
 
 function closeSheetViewer() {
@@ -348,6 +337,11 @@ document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revok
 // Initialisation : charge la fiche désignée par la page.
 document.addEventListener("DOMContentLoaded", () => {
     loadProcess(document.body.dataset.fiche, null);
-    document.getElementById("details-panel").addEventListener("click", e => e.stopPropagation());
+    const panneau = document.getElementById("details-panel");
+    panneau.addEventListener("click", e => {
+        e.stopPropagation();
+        const lien = e.target.closest(".voir-fiche");
+        if (lien) { e.preventDefault(); openSheetViewer(lien.dataset.bloc); }
+    });
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDetails(); closeSheetViewer(); } });

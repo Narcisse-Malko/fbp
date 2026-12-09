@@ -9,3 +9,4 @@
 .lien-word { color: var(--text-soft); font-size: 13px; }
 .lien-word:hover { color: var(--accent); }
 .pied { font-size: 12px; color: var(--text-main); opacity: 0.7; }
+.compilation { background: var(--bg-panel); border-radius: 12px; padding: 14px 22px; box-shadow: var(--shadow); }

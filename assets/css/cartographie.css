@@ -176,3 +176,14 @@ svg { width: 100%; height: 660px; display: block; background-color: var(--bg-svg
 .breadcrumb a { color: var(--text-main); font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--accent); }
 .breadcrumb a:hover { color: var(--accent); }
 a.tab-btn { text-decoration: none; display: inline-block; }
+
+/* --- Passages de la fiche Word dans le panneau de détail --- */
+#details-panel { max-height: 70vh; overflow-y: auto; }
+.source-fiche { font-size: 11px !important; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-soft) !important; }
+.extrait-section { font-weight: 700; color: var(--accent) !important; margin-top: 12px !important; }
+.voir-fiche { font-size: 11px; color: var(--text-soft); white-space: nowrap; }
+.voir-fiche:hover { color: var(--accent); }
+.passage-cible { background: #fff3b0; outline: 2px solid #f5e506; border-radius: 4px; }
+.sheet-section p, .sheet-section li { line-height: 1.55; }
+.document-soustitre { list-style: none; font-weight: 700; margin-top: 8px; }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; }

@@ -2,12 +2,22 @@
 
 Usage, depuis la racine du dépôt :  python3 outils/generer_pages.py
 
-Pour ajouter une fiche : ajouter ses données dans assets/js/fiches-data.js
+Le texte des fiches affiché dans les cartographies (détail des nœuds, fiche
+complète, documents à récupérer) est extrait des .docx de fiches/ : après
+toute correction d'une fiche Word, relancer ce script.
+
+Pour ajouter une fiche : ajouter son graphe dans assets/js/fiches-data.js
 (clé de l'objet `processes`), déposer le .docx dans fiches/, puis compléter
 FICHES ci-dessous et relancer le script.
+
+Dépendance : python-docx (pip install python-docx).
 """
 import html
+import json
 import pathlib
+import re
+
+import docx  # python-docx
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 
@@ -36,6 +46,49 @@ FICHES = [
 def slug(docx):
     """La page porte le même nom que la fiche Word : fiches/x.docx -> cartographies/x.html."""
     return docx.removesuffix(".docx")
+
+
+TITRE_SECTION = re.compile(
+    r"^(Documents à récupérer|[EÉ]tapes|Pièces constitutives|Pièces complémentaires|Sanctions)", re.I)
+
+
+def est_liste(paragraphe):
+    ppr = paragraphe._p.pPr
+    return ppr is not None and ppr.numPr is not None
+
+
+def extraire_fiche(chemin):
+    """Lit un .docx et renvoie son titre et ses sections, paragraphe par paragraphe."""
+    document = docx.Document(chemin)
+    titre = None
+    sections = [{"titre": "Présentation", "blocs": []}]
+    for i, paragraphe in enumerate(document.paragraphs):
+        texte = " ".join(paragraphe.text.split())
+        if not texte:
+            continue
+        if titre is None:
+            titre = texte
+            continue
+        liste = est_liste(paragraphe)
+        if not liste and len(texte) < 90 and TITRE_SECTION.match(texte):
+            sections.append({"titre": texte.rstrip(" :"), "blocs": []})
+            continue
+        sections[-1]["blocs"].append({"id": f"p{i}", "texte": texte, "liste": liste})
+    sections = [s for s in sections if s["blocs"]]
+    return {"titre": titre, "sections": sections}
+
+
+def generer_donnees_fiches():
+    """Écrit assets/js/fiches-docx.js : le texte exact de chaque fiche Word."""
+    donnees = {}
+    for cle, _, docx_nom, _ in FICHES:
+        fiche = extraire_fiche(RACINE / "fiches" / docx_nom)
+        fiche["docx"] = docx_nom
+        donnees[cle] = fiche
+    contenu = ("// Généré par outils/generer_pages.py à partir des fiches Word de fiches/.\n"
+               "// Ne pas modifier à la main : corriger le .docx puis relancer le script.\n"
+               "const fichesDocx = " + json.dumps(donnees, ensure_ascii=False, indent=1) + ";\n")
+    (RACINE / "assets" / "js" / "fiches-docx.js").write_text(contenu, encoding="utf-8")
 
 
 def generer_cartographies():
@@ -92,6 +145,7 @@ def generer_index():
             <p class="subtitle">Fiches de bonnes pratiques des opérations immobilières. Choisissez une fiche pour ouvrir sa cartographie interactive ou télécharger le document Word.</p>
         </header>
 {chr(10).join(blocs)}
+        <p class="compilation">Toutes les fiches dans un seul document : <a href="fiches/compilation-des-fiches.docx">compilation des fiches (Word)</a>.</p>
         <p class="pied">Page générée par outils/generer_pages.py. Ne pas modifier à la main.</p>
     </div>
 </body>
@@ -101,6 +155,7 @@ def generer_index():
 
 
 if __name__ == "__main__":
+    generer_donnees_fiches()
     generer_cartographies()
     generer_index()
     print(f"{len(FICHES)} cartographies et index.html générés.")
