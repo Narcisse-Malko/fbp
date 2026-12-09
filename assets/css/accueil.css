@@ -1,11 +1,10 @@
-/* Page d'accueil : liste des fiches regroupées par procédure */
-.famille { background: var(--bg-panel); border-radius: 12px; box-shadow: var(--shadow); padding: 18px 22px; margin-bottom: 18px; }
-.famille h2 { margin: 0 0 12px 0; font-size: 18px; color: var(--text-main); }
-.compte { font-size: 13px; font-weight: 400; color: var(--text-soft); margin-left: 8px; }
-.cartes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
-.carte { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid #e3e3e3; border-radius: 8px; }
-.carte-nom { font-weight: 600; }
-.carte-liens { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
-.lien-word { color: var(--text-soft); font-size: 13px; }
-.lien-word:hover { color: var(--accent); }
-.pied { font-size: 12px; color: var(--text-main); opacity: 0.7; }
+/* Page d'accueil : reprend les cartes de cartographie.css, seuls quelques ajustements ici. */
+main .document-card { margin-bottom: 18px; }
+.compte { float: right; font-size: 12px; font-weight: 400; color: var(--text-soft); letter-spacing: 0; }
+.fiche-ligne { align-items: center; padding: 6px 0; border-top: 1px solid rgba(0, 0, 0, 0.06); }
+.fiche-ligne:first-child { border-top: none; }
+.fiche-nom { flex: 1; font-weight: 600; font-size: 14px; }
+.fiche-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.fiche-actions .btn { padding: 6px 12px; font-size: 12px; }
+.note-carte { font-size: 13px; color: var(--text-main); margin: 0 0 12px 0; line-height: 1.5; }
+.pied { font-size: 12px; color: var(--text-main); opacity: 0.7; margin-top: 4px; }

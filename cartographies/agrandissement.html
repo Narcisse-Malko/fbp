@@ -12,7 +12,7 @@
         <div class="header">
             <p class="breadcrumb"><a href="../index.html">Toutes les fiches</a></p>
             <h1 class="title" id="main-title">Agrandissement</h1>
-            <p class="subtitle">Cliquez sur un élément pour afficher son détail. Utilisez les onglets pour passer à une autre fiche.</p>
+            <p class="subtitle">Cliquez sur un élément pour lire le passage correspondant de la fiche. Utilisez les onglets pour passer à une autre fiche.</p>
 
             <nav class="tabs" id="menu-tabs" aria-label="Autres fiches">
                 <a class="tab-btn active" href="agrandissement.html" aria-current="page">Agrandissement</a>
@@ -43,7 +43,7 @@
                         <h2 id="sheet-title">Fiche du processus</h2>
                     </div>
                     <div class="sheet-actions">
-                        <a class="sheet-document-link" id="sheet-document-link" href="#" target="_blank" rel="noopener">T&eacute;l&eacute;charger le Word</a>
+                        <a class="sheet-document-link" id="sheet-document-link" href="#" target="_blank" rel="noopener">T&eacute;l&eacute;charger la fiche Word</a>
                         <button class="sheet-close" type="button" onclick="closeSheetViewer()" aria-label="Fermer la fiche">Fermer</button>
                     </div>
                 </header>
@@ -64,6 +64,7 @@
                 </div>
                 <div class="toolbar">
                     <button class="btn btn-primary" type="button" onclick="openSheetViewer()">Voir la fiche</button>
+                    <a class="btn" href="../fiches/agrandissement.docx" download>Télécharger la fiche Word</a>
                     <button class="btn" onclick="downloadSVG()">⬇ Télécharger en SVG</button>
                     <button class="btn" onclick="downloadPNG()">🖼 Télécharger en PNG</button>
                     <button class="btn" onclick="resetZoom()">⤢ Recentrer</button>
@@ -91,7 +92,7 @@
                     </ul>
                     <div class="legend-note">
                         <strong>Conseils :</strong><br />
-                        • Cliquez pour les détails<br />
+                        • Cliquez pour lire la fiche<br />
                         • Glissez pour déplacer<br />
                         • Molette pour zoomer
                     </div>
@@ -100,7 +101,9 @@
         </div>
     </div>
 
+    <script src="../assets/js/fiches-docx.js"></script>
     <script src="../assets/js/fiches-data.js"></script>
+    <script src="../assets/js/liens-fiche.js"></script>
     <script src="../assets/js/cartographie.js"></script>
 </body>
 </html>

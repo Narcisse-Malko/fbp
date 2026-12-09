@@ -1,5 +1,6 @@
-// Données des 17 fiches (nœuds, liens, détails, documents).
-// Toute correction d'une fiche .docx doit être reportée ici.
+// Graphe de chaque cartographie : nœuds, liens et notes complémentaires (detailMap).
+// Le texte des fiches (détail des nœuds, fiche complète, documents à récupérer) ne vient
+// pas d'ici : il est extrait des .docx par outils/generer_pages.py (fiches-docx.js).
 const processes = {
 agrandissement: {
     title: "PROJET D’AGRANDISSEMENT (Permis de construire / Déclaration Préalable)",
@@ -744,27 +745,6 @@ travaux_sinistre: {
 }
     };
 
-    // Détails opérationnels issus des fiches processus. Ils complètent chaque noeud
-    // afin que toutes les cartographies disposent d'une information lisible au clic.
-    const processPreambles = {
-enseigne: "La demande doit respecter le RLP applicable ainsi que les dispositions nationales relatives aux enseignes.",
-creation: "Le projet relève d'un permis de construire et, le cas échéant, des exigences ERP.",
-abri_caddies: "Vérifier l'impact du projet sur le stationnement au regard du PLU.",
-dab_exterieur: "L'installation extérieure est traitée comme une déclaration préalable de modification de façade.",
-dab_interieur: "La modification d'un ERP impose une autorisation de travaux, avec volets sécurité et accessibilité.",
-kiosque_pizza: "Contrôler le PLU, le stationnement et la conformité du système d'assainissement.",
-laverie: "Contrôler le PLU, le stationnement et la conformité du système d'assainissement.",
-lockers_ext: "Contrôler l'impact éventuel sur les places de stationnement prévues par le PLU.",
-lockers_int: "L'autorisation de travaux porte sur les exigences ERP de sécurité incendie et d'accessibilité.",
-saisonniere: "Le choix entre PC, DP et AT dépend de la surface créée et de la présence d'un ERP.",
-station_lavage: "Le projet requiert un contrôle renforcé du PLU, de l'assainissement et des exigences environnementales.",
-station_gpl: "Contrôler le PLU, le stationnement et la conformité du système d'assainissement.",
-modif_facade: "La déclaration préalable porte sur la modification de la façade et son insertion dans l'environnement.",
-restructuration: "La procédure retenue dépend de la surface et des travaux réalisés dans un ERP.",
-transfert_agrandissement: "Le transfert peut associer un permis de démolir et un permis de construire.",
-travaux_sinistre: "La procédure retenue après sinistre dépend de la surface reconstruite ou modifiée."
-    };
-
     const mixedProcedureFlow = (includeSeasonalRules = false) => ({
 nodes: [
     { id: "Dépôt PC / DP / AT", group: 1, type: "Étape 1" },
@@ -804,60 +784,3 @@ links: [
 
     Object.assign(processes.saisonniere, mixedProcedureFlow(true));
     Object.assign(processes.restructuration, mixedProcedureFlow(false));
-    const mixedProcedureDocuments = [
-"Dossier de demande complet : Cerfa et pièces écrites et graphiques",
-"Arrêtés et avis des services consultés",
-"PV du commissaire de justice constatant l'affichage (PC / DP)",
-"Attestation de non-retrait, non-recours et non-déféré",
-"DAACT signée et tamponnée (PC / DP)",
-"ANCC, avec visite de récolement le cas échéant (PC / DP)",
-"Dossiers ERP : accessibilité, sécurité et demande de dérogation si nécessaire (AT)"
-    ];
-    processes.saisonniere.documents = mixedProcedureDocuments;
-    processes.restructuration.documents = mixedProcedureDocuments;
-
-    function standardNodeDetail(node, processKey, data) {
-const id = node.id;
-const intro = processPreambles[processKey] ? `<p>${processPreambles[processKey]}</p>` : '';
-const documents = data.documents.map(documentName => `<li>${documentName}</li>`).join('');
-
-if (id.includes('Dépôt') || id.includes('DÃ©pÃ´t')) {
-    if (id.includes('PC / DP / AT')) return `${intro}<p><strong>Qualifier d'abord la procédure.</strong></p><ul><li>DP : de 5 à 20 m² d'emprise au sol ou de surface de plancher créée</li><li>PC : au-delà de 20 m² créés</li><li>AT : en cas de modification d'un ERP</li></ul><p>Le dossier comprend le Cerfa correspondant et les pièces écrites et graphiques requises.</p>`;
-    if (processKey === 'enseigne') return `${intro}<p><strong>Dépôt de la demande d'autorisation préalable.</strong> Utiliser le Cerfa n°16308*01.</p><ul><li>Plan de situation</li><li>Plan de masse coté</li><li>Représentation graphique de l'enseigne cotée en trois dimensions</li><li>Accord du propriétaire pour les nouvelles installations</li></ul>`;
-    if (id.includes('AT')) return `${intro}<p><strong>Constitution et dépôt de l'autorisation de travaux.</strong> Le dossier est déposé avec le Cerfa n°13824*04.</p><ul><li>Plan de situation avec cheminements, raccordements et circuits piétons/véhicules</li><li>Plan en coupe</li><li>Notice descriptive et insertion photographique</li><li>Dossiers ERP : accessibilité, sécurité et, si besoin, demande de dérogation</li></ul>`;
-    if (id.includes('PC') || processKey === 'creation' || processKey === 'transfert_agrandissement') return `${intro}<p><strong>Dépôt du permis de construire.</strong> Utiliser le Cerfa n°13409*17 avec un dossier complet.</p><ul><li>Plan de situation et plan de masse (réseaux, implantation, dessertes)</li><li>Plans des façades et toitures projetés</li><li>Volet paysager, notice des matériaux et insertion photographique</li><li>Photos de l'environnement proche et lointain</li><li>Dossiers accessibilité et sécurité si ERP</li></ul>`;
-    return `${intro}<p><strong>Dépôt de la déclaration préalable.</strong> Utiliser le Cerfa n°16702*03 avec les plans et pièces justificatives correspondant au projet.</p><ul><li>Plan de situation</li><li>Plan de masse coté et représentation du projet</li><li>Plans de façade, insertion ou photographies lorsque nécessaire</li><li>Pièces complémentaires exigées par la collectivité</li></ul>`;
-}
-if (id.includes('Choix de procédure')) return `<p><strong>Choisir la procédure appropriée au projet.</strong></p><ul><li>Déclaration préalable de 5 à 20 m² d'emprise au sol ou de surface de plancher créée</li><li>Permis de construire au-delà de 20 m²</li><li>Autorisation de travaux pour une modification d'un ERP</li></ul>`;
-if (id.includes('Instruction')) {
-    const delay = id.match(/\(([^)]+)\)/)?.[1] || 'délai applicable';
-    return `<p><strong>Instruction administrative : ${delay}.</strong> L'administration examine la complétude du dossier, sa recevabilité et la conformité du projet aux règles applicables.</p><ul><li>Répondre sans délai aux demandes de pièces complémentaires</li><li>Conserver l'arrêté et les avis des services consultés</li><li>Vérifier les prescriptions jointes à l'autorisation</li></ul>`;
-}
-if (id.includes('Affichage')) return `<p><strong>Affichage de l'autorisation sur le terrain.</strong> Il doit être visible et maintenu pendant toute la durée du chantier.</p><ul><li>Faire constater l'affichage à trois reprises par un commissaire de justice (bonne pratique)</li><li>Conserver les procès-verbaux pour sécuriser la purge des recours</li><li>Archiver l'attestation de non-retrait, non-recours et non-déféré</li></ul>`;
-if (id.includes('Commissaire de justice')) return `<p><strong>Contrôle de l'affichage.</strong> Le constat d'un commissaire de justice apporte la preuve de l'affichage continu de l'autorisation.</p><ul><li>Constat initial</li><li>Constat intermédiaire</li><li>Constat final ou de continuité</li></ul>`;
-if (id.includes('Chantier') || id.includes('Début Travaux') || id.includes('DÃ©but Travaux')) return `<p><strong>Démarrage et suivi des travaux.</strong> Pour les PC et DP, déposer la DOC (Cerfa n°13407*11) lors de l'ouverture effective du chantier. Pour une AT, attendre l'expiration du délai de recours de trois mois avant le début des travaux.</p><p>Conserver les autorisations et respecter leurs prescriptions pendant toute l'exécution.</p>`;
-if (id.includes('DAACT') || id.includes('Achèvement') || id.includes('AchÃ¨vement')) return `<p><strong>Achèvement des travaux.</strong> Déposer la DAACT (Cerfa n°13408*14), signée et tamponnée par l'administration.</p><ul><li>La DAACT couvre la totalité des travaux achevés</li><li>En cas de permis réalisé par tranches, déposer une DAACT à l'achèvement de chaque tranche</li><li>Joindre les justificatifs de conformité demandés</li></ul>`;
-if (id.includes('Conformit')) return `<p><strong>Contrôle de conformité et ANCC.</strong> L'administration peut effectuer une visite de récolement, obligatoire pour certains ERP. En l'absence de contestation dans le délai réglementaire, l'ANCC peut être acquise tacitement.</p><p>En cas de non-conformité, régulariser les travaux ou déposer un permis / une déclaration modificative lorsque le PLU le permet.</p>`;
-if (id.includes('Recours')) return `<p><strong>Purge des recours.</strong> Attendre l'expiration du délai de recours de trois mois avant de commencer les travaux autorisés par une AT.</p>`;
-if (id.includes('PLU') || id.includes('Parking') || id.includes('Assainissement')) return `<p><strong>Vérification préalable du site.</strong> Contrôler la conformité au PLU, notamment si le projet modifie ou supprime des places de stationnement. Vérifier également la capacité et la conformité du système d'assainissement lorsque le projet le justifie.</p>`;
-if (id.includes('RLP')) return `<p><strong>Conformité de l'enseigne.</strong> La demande doit respecter le règlement local de publicité (RLP) et les dispositions nationales. Vérifier l'implantation, les dimensions, l'éclairage et la représentation graphique de l'enseigne.</p>`;
-if (id.includes('ICPE')) return `<p><strong>Pièces environnementales complémentaires.</strong></p><ul><li>Déclaration ICPE ou dossier complet applicable</li><li>Système performant d'évacuation des eaux usées</li><li>Contrat d'entretien pour le traitement des boues et déchets</li><li>Séparateur à hydrocarbures et système de débourbage</li></ul>`;
-if (id.includes('Date') || id.includes('Validit')) return `<p><strong>Cadre temporel de l'installation.</strong> Préciser et respecter les dates de l'installation. L'autorisation est délivrée pour cinq ans et n'entraîne pas de taxe d'urbanisme.</p>`;
-if (id.includes('PCM') || id.includes('DPM')) return `<p><strong>Modification du projet.</strong> Avant la DAACT, déposer un permis de construire modificatif (PCM) ou une déclaration préalable modificative (DPM), Cerfa n°16700*03, lorsqu'une modification affecte l'autorisation initiale.</p><p>Cette régularisation évite l'écart entre le projet autorisé et le projet réalisé.</p>`;
-if (id.includes('ERP')) return `<p><strong>Exigences ERP.</strong> Prendre en compte les exigences de sécurité incendie et d'accessibilité. Les dossiers dédiés doivent être joints et une visite de récolement peut être requise.</p>`;
-if (id.includes('Sanction')) return `<p><strong>Travaux sans autorisation ou non conformes.</strong> Les sanctions peuvent aller jusqu'à 300 000 € d'amende, à l'arrêt des travaux, à la mise en conformité ou à la démolition. Une peine d'emprisonnement est possible en cas de récidive.</p>`;
-return `<p><strong>${node.type}.</strong> Cet élément est à traiter dans le respect de l'autorisation et des prescriptions attachées au dossier.</p><ul>${documents}</ul>`;
-    }
-
-    Object.entries(processes).forEach(([processKey, data]) => {
-data.detailMap = data.detailMap || {};
-data.nodes.forEach(node => {
-    const existingDetail = data.detailMap[node.id]?.html || '';
-    // Pour le noeud "Constitution Dossier", on ne veut que le détail spécifique.
-    const standardDetail = (processKey === 'agrandissement') 
-        ? '' 
-        : standardNodeDetail(node, processKey, data);
-    data.detailMap[node.id] = { html: `${standardDetail}${existingDetail}` };
-});
-    });
-
