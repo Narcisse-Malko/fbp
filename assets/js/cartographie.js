@@ -214,9 +214,53 @@ function closeDetails() {
     if(linkLayer) linkLayer.selectAll(".link").classed("highlighted", false);
 }
 
-// Ouvre la fiche complète (texte exact du .docx). Avec idBloc, fait défiler
-// jusqu'au passage demandé et le met en évidence.
-function openSheetViewer(idBloc) {
+// « Voir la fiche » : affiche la fiche Word elle-même (mise en page du .docx,
+// rendue par docx-preview). Avec idBloc, fait défiler jusqu'au passage demandé.
+// Si le .docx ne peut pas être lu (page ouverte en local sans serveur, par
+// exemple), on affiche le texte de la fiche extrait du .docx.
+let docxCache = null;
+
+function chargerDocx(url) {
+    if (!docxCache) {
+        docxCache = fetch(url).then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.arrayBuffer();
+        });
+        docxCache.catch(() => { docxCache = null; });
+    }
+    return docxCache;
+}
+
+function normaliser(texte) {
+    return (texte || "").replace(/\s+/g, " ").trim();
+}
+
+function surlignerPassage(conteneur, idBloc, modeWord) {
+    if (!idBloc) return;
+    let cible = null;
+    if (modeWord) {
+        const bloc = currentData.fiche.sections.flatMap(s => s.blocs).find(b => b.id === idBloc);
+        if (bloc) {
+            const debut = normaliser(bloc.texte).slice(0, 60);
+            cible = [...conteneur.querySelectorAll("p")].find(p => normaliser(p.textContent).startsWith(debut))
+                || [...conteneur.querySelectorAll("p")].find(p => normaliser(p.textContent).includes(debut));
+        }
+    } else {
+        cible = document.getElementById(`bloc-${idBloc}`);
+    }
+    if (cible) {
+        cible.classList.add("passage-cible");
+        if (cible.scrollIntoView) cible.scrollIntoView({ block: "center" });
+    }
+}
+
+function afficherTexteFiche(content, idBloc, raison) {
+    content.classList.remove("mode-word");
+    content.innerHTML = `<p class="sheet-avertissement">${raison} Le texte ci-dessous est celui de la fiche Word ; utilisez « Télécharger la fiche Word » pour sa mise en page d'origine.</p>` + htmlFicheComplete(currentData.fiche);
+    surlignerPassage(content, idBloc, false);
+}
+
+async function openSheetViewer(idBloc) {
     if (!currentData) return;
 
     const modal = document.getElementById('sheet-modal');
@@ -224,19 +268,30 @@ function openSheetViewer(idBloc) {
     const fileName = document.body.dataset.docx;
     const documentLink = document.getElementById('sheet-document-link');
     document.getElementById('sheet-title').innerText = currentData.fiche.titre;
-    content.innerHTML = htmlFicheComplete(currentData.fiche);
-    modal.classList.add('is-open');
-    document.body.style.overflow = 'hidden';
-
     documentLink.hidden = !fileName;
     if (fileName) documentLink.href = new URL(fileName, window.location.href).href;
 
-    if (idBloc) {
-        const cible = document.getElementById(`bloc-${idBloc}`);
-        if (cible) {
-            cible.classList.add('passage-cible');
-            if (cible.scrollIntoView) cible.scrollIntoView({ block: 'center' });
-        }
+    modal.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+
+    if (typeof docx === "undefined" || !docx.renderAsync || location.protocol === "file:") {
+        afficherTexteFiche(content, idBloc, "La mise en page Word ne peut pas s'afficher quand la page est ouverte directement depuis le disque.");
+        return;
+    }
+
+    content.classList.add("mode-word");
+    content.innerHTML = '<p class="sheet-loading" style="padding: 24px;">Chargement de la fiche Word&hellip;</p>';
+    try {
+        const donnees = await chargerDocx(fileName);
+        content.innerHTML = "";
+        await docx.renderAsync(donnees, content, null, {
+            className: "docx", inWrapper: true, breakPages: true,
+            ignoreLastRenderedPageBreak: true, experimental: false
+        });
+        surlignerPassage(content, idBloc, true);
+    } catch (erreur) {
+        console.warn("Affichage Word impossible :", erreur);
+        afficherTexteFiche(content, idBloc, "La fiche Word n'a pas pu être affichée avec sa mise en page.");
     }
 }
 

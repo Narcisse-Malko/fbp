@@ -6,7 +6,9 @@ Fiches de bonnes pratiques des opérations immobilières de magasins, avec une c
 
 Ouvrir `index.html` (dans un navigateur, ou via GitHub Pages une fois activé). La page d'accueil liste les 17 fiches, regroupées par procédure. Chaque fiche a sa propre page de cartographie, et chaque page permet de passer directement aux autres fiches.
 
-Dans une cartographie, un clic sur un élément affiche les passages de la fiche Word qui s'y rapportent, mot pour mot. « Voir dans la fiche » ouvre la fiche complète à cet endroit, et « Télécharger la fiche Word » récupère le .docx qui a servi à construire la cartographie.
+Dans une cartographie, un clic sur un élément affiche les passages de la fiche Word qui s'y rapportent, mot pour mot. « Voir la fiche » affiche la fiche Word elle-même, avec sa mise en page, et « voir dans la fiche » l'ouvre directement au passage cité. « Télécharger la fiche Word » récupère le .docx qui a servi à construire la cartographie.
+
+L'affichage Word nécessite que le site soit servi par un serveur web (GitHub Pages, ou `python3 -m http.server` à la racine du dépôt). Ouvert directement depuis le disque, le navigateur bloque la lecture du .docx : la page affiche alors le texte de la fiche.
 
 Adresse directe d'une cartographie : `cartographies/<fiche>.html`, par exemple `cartographies/abri-caddies.html`.
 
@@ -22,6 +24,7 @@ assets/js/fiches-data.js   graphe de chaque cartographie (nœuds et liens)
 assets/js/fiches-docx.js   texte exact des fiches Word (généré, ne pas modifier)
 assets/js/liens-fiche.js   règles qui relient chaque nœud aux passages de sa fiche
 assets/js/cartographie.js  affichage D3 commun à toutes les pages
+assets/vendor/             docx-preview et JSZip (affichage des .docx dans le navigateur, licences jointes)
 outils/generer_pages.py    régénère index.html, cartographies/ et fiches-docx.js
 outils/gabarit-cartographie.html  modèle d'une page de cartographie
 verification/              tableau des corrections réglementaires du 9 décembre 2026
