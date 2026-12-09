@@ -178,6 +178,8 @@ def generer_index():
                 </div>
             </aside>
         </div>
+
+        <p class="pied">Narcisse M. N'OUEMOU.</p>
     </div>
 </body>
 </html>
