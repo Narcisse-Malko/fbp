@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{TITRE_ONGLET}} | Cartographie KM</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <link rel="stylesheet" href="../assets/css/cartographie.css" />
+</head>
+<body data-fiche="{{CLE}}" data-docx="../fiches/{{DOCX}}">
+    <div class="page">
+        <div class="header">
+            <p class="breadcrumb"><a href="../index.html">Toutes les fiches</a></p>
+            <h1 class="title" id="main-title">{{TITRE}}</h1>
+            <p class="subtitle">Cliquez sur un élément pour afficher son détail. Utilisez les onglets pour passer à une autre fiche.</p>
+
+            <nav class="tabs" id="menu-tabs" aria-label="Autres fiches">
+{{ONGLETS}}
+            </nav>
+        </div>
+
+        <div class="sheet-modal" id="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="sheet-title" onclick="closeSheetFromBackdrop(event)">
+            <article class="sheet-viewer">
+                <header class="sheet-header">
+                    <div>
+                        <p class="sheet-eyebrow">Fiche processus</p>
+                        <h2 id="sheet-title">Fiche du processus</h2>
+                    </div>
+                    <div class="sheet-actions">
+                        <a class="sheet-document-link" id="sheet-document-link" href="#" target="_blank" rel="noopener">T&eacute;l&eacute;charger le Word</a>
+                        <button class="sheet-close" type="button" onclick="closeSheetViewer()" aria-label="Fermer la fiche">Fermer</button>
+                    </div>
+                </header>
+                <div class="sheet-content" id="sheet-content"></div>
+            </article>
+        </div>
+
+        <div class="layout">
+            <div class="graph-card">
+                <div id="graph-container">
+                    <div id="graph"></div>
+                    <div id="details-panel">
+                        <h3 id="details-title">Titre</h3>
+                        <div class="detail-meta" id="details-meta">Type</div>
+                        <div id="details-content">Contenu</div>
+                        <button class="close-btn" onclick="closeDetails()">Fermer</button>
+                    </div>
+                </div>
+                <div class="toolbar">
+                    <button class="btn btn-primary" type="button" onclick="openSheetViewer()">Voir la fiche</button>
+                    <button class="btn" onclick="downloadSVG()">⬇ Télécharger en SVG</button>
+                    <button class="btn" onclick="downloadPNG()">🖼 Télécharger en PNG</button>
+                    <button class="btn" onclick="resetZoom()">⤢ Recentrer</button>
+                    <button class="btn" onclick="closeDetails()">✖ Fermer le panneau</button>
+                </div>
+            </div>
+                
+            <aside>
+                <div class="document-card">
+                    <h3 id="doc-title">Documents à récupérer pour La Liquidité des Actifs</h3>
+                    <ul class="document-list" id="doc-list">
+                        </ul>
+                </div>
+
+                <div class="legend-card">
+                    <h3>Légende</h3>
+                    <ul class="legend-list">
+                        <li class="legend-item"><span class="legend-swatch" style="background: var(--c-step);"></span> Étapes du processus</li>
+                        <li class="legend-item"><span class="legend-swatch" style="background: var(--c-condition);"></span> Conditions</li>
+                        <li class="legend-item"><span class="legend-swatch" style="background: var(--c-rule);"></span> Règles / Délais</li>
+                        <li class="legend-item"><span class="legend-swatch" style="background: var(--c-actor);"></span> Acteurs / Contrôles</li>
+                        <li class="legend-item"><span class="legend-swatch" style="background: var(--c-alert);"></span> Alertes</li>
+                        <li class="legend-item"><span class="legend-swatch" style="background: var(--c-sanction);"></span> Sanctions</li>
+                        <li class="legend-item"><span class="legend-swatch" style="background: var(--c-special);"></span> Exceptions</li>
+                    </ul>
+                    <div class="legend-note">
+                        <strong>Conseils :</strong><br />
+                        • Cliquez pour les détails<br />
+                        • Glissez pour déplacer<br />
+                        • Molette pour zoomer
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script src="../assets/js/fiches-data.js"></script>
+    <script src="../assets/js/cartographie.js"></script>
+</body>
+</html>
