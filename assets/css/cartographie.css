@@ -77,7 +77,7 @@ body {
 
 .sheet-modal { display: none; position: fixed; inset: 0; z-index: 100; padding: 28px; background: rgba(35, 31, 32, 0.62); overflow-y: auto; }
 .sheet-modal.is-open { display: grid; place-items: start center; }
-.sheet-viewer { width: min(900px, 100%); margin: 28px 0; background: var(--bg-panel); border-radius: 16px; box-shadow: 0 18px 54px rgba(0, 0, 0, 0.28); overflow: hidden; }
+.sheet-viewer { width: min(960px, 100%); margin: 28px 0; background: var(--bg-panel); border-radius: 16px; box-shadow: 0 18px 54px rgba(0, 0, 0, 0.28); overflow: hidden; }
 .sheet-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; padding: 24px 28px; background: var(--bg-main); border-bottom: 4px solid var(--accent); }
 .sheet-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 .sheet-eyebrow { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-soft); }
@@ -87,8 +87,8 @@ body {
 .sheet-close { flex: 0 0 auto; border: 2px solid var(--text-main); background: #FFFFFF; color: var(--text-main); border-radius: 8px; padding: 8px 11px; cursor: pointer; font-weight: 700; }
 .sheet-close:hover { color: #FFFFFF; background: var(--accent); border-color: var(--accent); }
 .sheet-content { padding: 28px; color: var(--text-main); }
-.sheet-content p { margin: 0 0 12px; line-height: 1.65; }
-.sheet-content p:first-child { margin-bottom: 20px; font-size: 17px; font-weight: 700; }
+.sheet-content:not(.mode-word) p { margin: 0 0 12px; line-height: 1.65; }
+.sheet-content:not(.mode-word) p:first-child { margin-bottom: 20px; font-size: 17px; font-weight: 700; }
 .sheet-loading { color: var(--text-soft); font-style: italic; }
 .sheet-error { padding: 14px; border-left: 4px solid var(--accent); background: #fff3f4; line-height: 1.55; }
 .sheet-section + .sheet-section { margin-top: 26px; }
@@ -187,3 +187,10 @@ a.tab-btn { text-decoration: none; display: inline-block; }
 .sheet-section p, .sheet-section li { line-height: 1.55; }
 .document-soustitre { list-style: none; font-weight: 700; margin-top: 8px; }
 a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* --- Fiche Word affichée dans « Voir la fiche » (docx-preview) --- */
+.sheet-content.mode-word { padding: 0; background: #e8e8e8; overflow-x: auto; }
+.sheet-content.mode-word .docx-wrapper { background: #e8e8e8; padding: 24px 12px; }
+.sheet-content.mode-word .docx-wrapper > section.docx { box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18); margin-bottom: 24px; }
+.sheet-content.mode-word .passage-cible { background: #fff3b0; outline: 2px solid #f5e506; }
+.sheet-avertissement { margin: 0 0 16px; padding: 10px 14px; border-left: 4px solid var(--accent); background: #fff5f5; font-size: 13px; line-height: 1.5; }
